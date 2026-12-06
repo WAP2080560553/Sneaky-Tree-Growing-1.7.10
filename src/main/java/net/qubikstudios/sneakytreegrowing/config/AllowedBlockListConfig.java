@@ -1,12 +1,13 @@
 package net.qubikstudios.sneakytreegrowing.config;
 
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import net.minecraftforge.common.config.Configuration;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import net.minecraftforge.common.config.Configuration;
+
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 
 /**
  * 1.7.10 port of the upstream {@code AllowedBlockListConfig}.
@@ -31,30 +32,25 @@ public final class AllowedBlockListConfig {
      * entry is {@code wheat} here.
      */
     private static final List<String> DEFAULT_BLOCK_LIST = Arrays.asList(
-            "minecraft:brown_mushroom",
-            "minecraft:red_mushroom",
-            "minecraft:wheat",
-            "minecraft:carrots",
-            "minecraft:potatoes",
-            "minecraft:melon_stem",
-            "minecraft:pumpkin_stem",
-            "minecraft:nether_wart",
-            "minecraft:cocoa",
-            "minecraft:reeds"
-    );
+        "minecraft:brown_mushroom",
+        "minecraft:red_mushroom",
+        "minecraft:wheat",
+        "minecraft:carrots",
+        "minecraft:potatoes",
+        "minecraft:melon_stem",
+        "minecraft:pumpkin_stem",
+        "minecraft:nether_wart",
+        "minecraft:cocoa",
+        "minecraft:reeds");
 
-    private static final List<String> DEFAULT_TAG_LIST = Arrays.asList(
-            "minecraft:crops",
-            "minecraft:saplings",
-            "minecraft:fruits"
-    );
+    private static final List<String> DEFAULT_TAG_LIST = Arrays
+        .asList("minecraft:crops", "minecraft:saplings", "minecraft:fruits", "cropsnh:crops");
 
     private static Configuration configuration;
     private static List<String> blockList = new ArrayList<String>(DEFAULT_BLOCK_LIST);
     private static List<String> tagList = new ArrayList<String>(DEFAULT_TAG_LIST);
 
-    private AllowedBlockListConfig() {
-    }
+    private AllowedBlockListConfig() {}
 
     public static void init(FMLPreInitializationEvent event) {
         File dir = new File(event.getModConfigurationDirectory(), "Qubik Studios Mods/SneakyTreeGrowing");
@@ -76,22 +72,20 @@ public final class AllowedBlockListConfig {
 
     private static void read() {
         String[] blocks = configuration.getStringList(
-                "Block-List",
-                CATEGORY,
-                DEFAULT_BLOCK_LIST.toArray(new String[DEFAULT_BLOCK_LIST.size()]),
-                "Here you can add every block you like to get a Bone Meal effect applied.\n"
-                        + "Entries are block registry names, e.g. minecraft:wheat or modid:blockname."
-        );
+            "Block-List",
+            CATEGORY,
+            DEFAULT_BLOCK_LIST.toArray(new String[DEFAULT_BLOCK_LIST.size()]),
+            "Here you can add every block you like to get a Bone Meal effect applied.\n"
+                + "Entries are block registry names, e.g. minecraft:wheat or modid:blockname.");
         String[] tags = configuration.getStringList(
-                "Tag-List",
-                CATEGORY,
-                DEFAULT_TAG_LIST.toArray(new String[DEFAULT_TAG_LIST.size()]),
-                "Here you can add block tags for easier use of this mod.\n"
-                        + "1.7.10 has no block tags: entries are Ore Dictionary names (treeSapling, cropWheat, ...)\n"
-                        + "or the compatibility pseudo-tags minecraft:crops, minecraft:saplings and minecraft:fruits.\n"
-                        + "minecraft:crops covers crops, saplings and tree fruit; minecraft:fruits covers only\n"
-                        + "the fruit hanging on Pam's HarvestCraft trees."
-        );
+            "Tag-List",
+            CATEGORY,
+            DEFAULT_TAG_LIST.toArray(new String[DEFAULT_TAG_LIST.size()]),
+            "Here you can add block tags for easier use of this mod.\n"
+                + "1.7.10 has no block tags: entries are Ore Dictionary names (treeSapling, cropWheat, ...)\n"
+                + "or the compatibility pseudo-tags minecraft:crops, minecraft:saplings, minecraft:fruits and cropsnh:crops.\n"
+                + "minecraft:crops covers crops, saplings, tree fruit and CropsNH crop sticks; minecraft:fruits covers only\n"
+                + "the fruit hanging on Pam's HarvestCraft trees; cropsnh:crops covers only CropsNH crop sticks.");
         blockList = new ArrayList<String>(Arrays.asList(blocks));
         tagList = new ArrayList<String>(Arrays.asList(tags));
     }

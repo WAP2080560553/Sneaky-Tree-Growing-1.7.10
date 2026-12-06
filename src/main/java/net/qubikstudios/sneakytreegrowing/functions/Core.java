@@ -1,5 +1,8 @@
 package net.qubikstudios.sneakytreegrowing.functions;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
 import net.minecraft.block.BlockSapling;
@@ -11,40 +14,37 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemDye;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.FoodStats;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.oredict.OreDictionary;
+import net.qubikstudios.sneakytreegrowing.compat.CropsNHCompat;
 import net.qubikstudios.sneakytreegrowing.config.AllowedBlockListConfig;
 import net.qubikstudios.sneakytreegrowing.config.MainConfig;
 
-import java.util.ArrayList;
-import java.util.List;
+import cpw.mods.fml.common.Loader;
 
 /**
  * 1.7.10 port of the upstream {@code net.qubikstudios.sneakytreegrowingforge.functions.Core}.
  * <p>
  * Behaviour kept identical to upstream:
  * <ul>
- *     <li>only runs while the player is sneaking;</li>
- *     <li>the {@code Tree-Meal-Chance} value is divided by 120 and used as a probability;</li>
- *     <li>a cube of side {@code Tree-Meal-Radius} is scanned around the player, offset one block up;</li>
- *     <li>every allowed block gets a Bone Meal effect applied;</li>
- *     <li>one Bone Meal per applied effect is taken from the inventory when
- *         {@code Use-Inventory-Bone-Meal} is on, with a chat message when the player runs out;</li>
- *     <li>hunger is drained when {@code Remove-Hunger} is on.</li>
+ * <li>only runs when the player starts sneaking;</li>
+ * <li>{@code Tree-Meal-Chance} is a percentage (0–100, default 100) rolled once per sneak;</li>
+ * <li>a cube of side {@code Tree-Meal-Radius} is scanned around the player, offset one block up;</li>
+ * <li>every allowed block gets a Bone Meal effect applied;</li>
+ * <li>one Bone Meal per applied effect is taken from the inventory when
+ * {@code Use-Inventory-Bone-Meal} is on, with a chat message when the player runs out;</li>
+ * <li>hunger is drained when {@code Remove-Hunger} is on.</li>
  * </ul>
  * <p>
  * Differences forced by 1.7.10:
  * <ul>
- *     <li>there are no block tags, so {@code Tag-List} entries are resolved through the
- *         Ore Dictionary plus the {@code minecraft:saplings} / {@code minecraft:crops}
- *         compatibility pseudo-tags;</li>
- *     <li>blocks are matched by their registry name instead of {@code BlockState#toString()};</li>
- *     <li>{@code FoodStats#setFoodLevel} is client only in 1.7.10, so hunger is drained with
- *         {@code FoodStats#addStats} using a negative amount.</li>
+ * <li>there are no block tags, so {@code Tag-List} entries are resolved through the
+ * Ore Dictionary plus the {@code minecraft:saplings} / {@code minecraft:crops}
+ * compatibility pseudo-tags;</li>
+ * <li>blocks are matched by their registry name instead of {@code BlockState#toString()};</li>
+ * <li>{@code FoodStats#setFoodLevel} is client only in 1.7.10, so hunger is drained with
+ * {@code FoodStats#addStats} using a negative amount.</li>
  * </ul>
  */
 public final class Core {
@@ -58,13 +58,17 @@ public final class Core {
     private static final String NBT_SNEAKED = "isSneaked";
 
     /** Ore Dictionary crop names that some mods register for their crop blocks. */
-    private static final String[] CROP_ORE_NAMES = new String[] {
-            "cropWheat",
-            "cropPotato",
-            "cropCarrot"
-    };
+    private static final String[] CROP_ORE_NAMES = new String[] { "cropWheat", "cropPotato", "cropCarrot" };
 
-    private Core() {
+    private static Boolean cropsNHLoaded;
+
+    private Core() {}
+
+    private static boolean isCropsNHLoaded() {
+        if (cropsNHLoaded == null) {
+            cropsNHLoaded = Loader.isModLoaded("cropsnh");
+        }
+        return cropsNHLoaded.booleanValue();
     }
 
     /**
@@ -85,14 +89,15 @@ public final class Core {
             return;
         }
 
-        // Upstream: Math.random() < (treeMealChance / 120f), and only while not already sneaking.
-        if (!(Math.random() < ((float) MainConfig.getTreeMealChance() / 120.0F))) {
-            return;
-        }
         if (data.getBoolean(NBT_SNEAKED)) {
             return;
         }
         data.setBoolean(NBT_SNEAKED, true);
+
+        int chance = MainConfig.getTreeMealChance();
+        if (chance <= 0 || (chance < 100 && Math.random() * 100.0D >= chance)) {
+            return;
+        }
 
         List<String> blockList = AllowedBlockListConfig.getBlockList();
         List<String> tagList = AllowedBlockListConfig.getTagList();
@@ -184,18 +189,18 @@ public final class Core {
      * 1.7.10 has no block tags, so the two tags the upstream default list ships with are
      * emulated from how modded crops are actually built in 1.7.10:
      * <ul>
-     *     <li>{@code minecraft:crops}: any {@link BlockCrops} subclass. That alone covers
-     *         vanilla wheat/carrots/potatoes and every mod that builds crops the normal way,
-     *         including Pam's HarvestCraft, whose 120 crops are all {@code BlockPamCrop
+     * <li>{@code minecraft:crops}: any {@link BlockCrops} subclass. That alone covers
+     * vanilla wheat/carrots/potatoes and every mod that builds crops the normal way,
+     * including Pam's HarvestCraft, whose 120 crops are all {@code BlockPamCrop
      *         extends BlockCrops}. Blocks registered under a {@code crop*} Ore Dictionary name
-     *         and classes whose name says "crop" are matched too, for mods that go their own
-     *         way. Fruit blocks are matched here as well, so the default configuration
-     *         fertilises hanging tree fruit without any extra setup.</li>
-     *     <li>{@code minecraft:fruits}: fruit blocks only, for players who want to fertilise
-     *         fruit but not crops.</li>
-     *     <li>{@code minecraft:saplings}: any {@link BlockSapling} subclass, plus the
-     *         {@code treeSapling} Ore Dictionary name, plus classes named "*Sapling" (Pam's
-     *         fruit saplings extend {@code BlockFlower} for flower-pot support).</li>
+     * and classes whose name says "crop" are matched too, for mods that go their own
+     * way. Fruit blocks are matched here as well, so the default configuration
+     * fertilises hanging tree fruit without any extra setup.</li>
+     * <li>{@code minecraft:fruits}: fruit blocks only, for players who want to fertilise
+     * fruit but not crops.</li>
+     * <li>{@code minecraft:saplings}: any {@link BlockSapling} subclass, plus the
+     * {@code treeSapling} Ore Dictionary name, plus classes named "*Sapling" (Pam's
+     * fruit saplings extend {@code BlockFlower} for flower-pot support).</li>
      * </ul>
      * Every other entry is treated as an Ore Dictionary name, the closest 1.7.10 equivalent of
      * a tag, so {@code Tag-List} is also the place to add cross-mod compatibility.
@@ -215,12 +220,18 @@ public final class Core {
             return false;
         }
 
+        if ("cropsnh:crops".equals(trimmed)) {
+            return isCropsNHLoaded() && CropsNHCompat.isCropStickBlock(block);
+        }
+
         if ("minecraft:fruits".equals(trimmed) || "fruits".equals(trimmed)) {
             return isFruitBlock(block);
         }
 
         if ("minecraft:crops".equals(trimmed) || "crops".equals(trimmed)) {
-            if (block instanceof BlockCrops || classNameContains(block, "crop") || isFruitBlock(block)) {
+            if (block instanceof BlockCrops || classNameContains(block, "crop")
+                || isFruitBlock(block)
+                || (isCropsNHLoaded() && CropsNHCompat.isCropStickBlock(block))) {
                 return true;
             }
             for (int i = 0; i < CROP_ORE_NAMES.length; i++) {
@@ -263,8 +274,10 @@ public final class Core {
      * explicit {@code Block-List}.
      */
     private static boolean classNameContains(Block block, String needle) {
-        String name = block.getClass().getSimpleName();
-        return name.toLowerCase().contains(needle);
+        String name = block.getClass()
+            .getSimpleName();
+        return name.toLowerCase()
+            .contains(needle);
     }
 
     private static boolean matchesOreDictionary(Block block, int meta, String oreName) {
@@ -323,14 +336,13 @@ public final class Core {
         if (!(player instanceof EntityPlayerMP)) {
             return;
         }
-        EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
-        if (serverPlayer.playerNetServerHandler == null) {
-            return;
-        }
-        serverPlayer.addChatMessage(new ChatComponentText(StatCollector.translateToLocal(translationKey)));
+        ClientLocaleMessenger.sendMessage((EntityPlayerMP) player, translationKey);
     }
 
     private static boolean boneMealEffect(World world, EntityPlayer player, int x, int y, int z) {
+        if (isCropsNHLoaded() && CropsNHCompat.isCropStickTile(world, x, y, z)) {
+            return MainConfig.isCropsNHEnabled() && CropsNHCompat.applySneakEffect(world, x, y, z);
+        }
         // applyBonemeal() decrements the passed stack on success, so hand it a throwaway copy.
         ItemStack stack = BONE_MEAL_STACK.copy();
         return ItemDye.applyBonemeal(stack, world, x, y, z, player);

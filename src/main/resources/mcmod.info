@@ -1,10 +1,11 @@
-[
-  {
-    "modid": "sneaky_tree_growing",
-    "name": "Sneaky Tree Growing",
+{
+  "modListVersion": 2,
+  "modList": [{
+    "modid": "${modId}",
+    "name": "${modName}",
     "description": "Sneak near growable blocks to slowly fertilise everything around you.",
-    "version": "${version}",
-    "mcversion": "${mcversion}",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
     "url": "https://github.com/Qubik-Studios-old-do-not-use/Sneaky-Tree-Growing",
     "updateUrl": "",
     "authorList": ["ConmineLP", "Maxthier", "Kleidukos", "Snail (Fabric Fix)"],
@@ -12,6 +13,9 @@
     "logoFile": "assets/sneakytreegrowing/logo.png",
     "screenshots": [],
     "parent": "",
+    "requiredMods": [],
+    "dependencies": [],
+    "dependants": [],
     "useDependencyInformation": false
-  }
-]
+  }]
+}
