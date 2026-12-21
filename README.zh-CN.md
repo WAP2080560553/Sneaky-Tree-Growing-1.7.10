@@ -212,8 +212,10 @@ HarvestCraft 也没有为它们注册矿辞名，所以早先的版本完全跳�
 
 ## 许可协议
 
-LGPL-3.0，与上游一致。详见 [LICENSE](LICENSE)。
+MITNC-1.0（MIT + NO CLAUDE），详见 [LICENSE](LICENSE)。
 
 本移植版基于 Qubik Studios 的 Sneaky Tree Growing 修改而来，
-原项目同样以 LGPL-3.0 授权。依据 LGPL-3.0，本移植版的完整源代码随附提供，
+原项目以 LGPL-3.0 授权。本移植版的完整源代码随附提供，
 修改记录见本文件与版本历史。
+
+> 注意：由于针对特定主体作出限制，MITNC-1.0 不符合 OSI 开源定义，属于 source-available 许可。
