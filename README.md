@@ -221,11 +221,12 @@ If a mod's crops still are not affected, add its block registry name to `Block-L
 
 ## Licence
 
-MITNC-1.0 (MIT + NO CLAUDE), see [LICENSE](LICENSE).
+LGPL-3.0, same as upstream. See [LICENSE](LICENSE).
 
 This port is a modified version of Sneaky Tree Growing by Qubik Studios, which is licensed
-under LGPL-3.0. The complete source of this port is provided alongside it, and the changes
-are documented in this file and the version history.
+under LGPL-3.0. In accordance with that licence, the complete source of this port is provided
+alongside it, and the changes are documented in this file and the version history.
 
-> Note: because MITNC-1.0 restricts a specific party, it is not OSI Open Source; it is a
-> source-available licence derived from MIT.
+> The author of this derivative work personally supports the
+> [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc). This statement does
+> not change the licence of this port, which remains LGPL-3.0 as required by the upstream.
